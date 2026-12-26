@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10221e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';media-src 'self' blob:;connect-src 'self';base-uri 'none';form-action 'none'">
+<link rel="icon" href="icon.png"><title>随拍相机 · 边看稿边拍视频</title>
+<meta name="description" content="在手机浏览器里边看稿边录像，自由调节语速和字号。无需登录，文稿和视频在本机处理。">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--mint:#9ef4ce;--ink:#112b24;--top:max(env(safe-area-inset-top),14px);--bottom:max(env(safe-area-inset-bottom),16px);color-scheme:light}
+body{margin:0;background:#f4f6f1;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,textarea,input,select{font:inherit;color:inherit}
+button,select{border:none;cursor:pointer;padding:0;background:transparent;font-weight:600;touch-action:manipulation}
+button:active{opacity:.6}button:disabled{opacity:.45}button{min-height:42px}
+[hidden]{display:none!important}
+main{padding:var(--top) 18px var(--bottom);max-width:500px;margin:auto}
+.flex,header,.line,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{display:flex;align-items:center;gap:10px;font-size:23px;margin:6px 0 18px}
+h1 img{border-radius:11px}small,.tip{font-size:13px;font-weight:400;color:#657970}
+.card{background:white;border:1px solid #e1e7e0;border-radius:20px;margin-bottom:14px;padding:0 16px}
+header{font-weight:650;min-height:50px}
+header button,#help{color:#006b50;font-size:14px}
+textarea{resize:vertical;border:none;width:100%;padding:0;outline:none;background:transparent;display:block;font-size:18px;line-height:1.65;height:clamp(136px,28dvh,325px)}
+.tip{padding:10px 0;margin:0}
+.line{height:57px;font-weight:600;font-size:15px}
+.line+.line{border-top:1px solid #e1e8e3}
+.pair{width:69%}
+input{accent-color:#027254;min-width:0;flex:1;margin:0;height:40px}
+output{font-size:14px;color:#00684c;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+select{background:#ebf3ee;color:#00684c;border-radius:9px;font-size:15px;padding:7px 10px;max-width:68%}
+.primary{display:flex;justify-content:center;align-items:center;gap:8px;background:#006b51;color:white;border-radius:16px;font-size:17px;min-height:56px;width:100%}
+#message,#offline{text-align:center;font-size:13px;color:#586c61;margin:10px 0}
+#message.error{color:#af291a;font-size:15px}
+#offline{font-size:12px}
+#shoot,#review{position:fixed;inset:0;background:#060908;color:white;overscroll-behavior:none;overflow:hidden}
+#live{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;pointer-events:none}
+#box{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);border-radius:18px;width:min(93%,480px);overflow:hidden;background:#07100db0;--fs:27px;--lh:1.5em;font-size:var(--fs);font-weight:650;line-height:var(--lh);text-shadow:0 1px 4px #0006}
+#box:before{content:"";position:absolute;top:9px;margin:0 12px;border-radius:10px;background:#a0ffda27;height:var(--lh);left:0;right:0}
+#window{margin:9px 0;height:calc(3 * var(--lh));overflow:hidden;touch-action:none;mask-image:linear-gradient(black 60%,#0006);-webkit-mask-image:linear-gradient(black 60%,#0006)}
+#words{padding:0 20px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;will-change:transform}
+#bar{height:3px;width:0;background:var(--mint)}
+#count{position:absolute;inset:0;display:grid;place-content:center;font-weight:bold;font-size:88px;text-shadow:0 2px 25px #000;pointer-events:none}
+footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000b);text-align:center;padding:20px 16px var(--bottom)}
+#time{display:inline-block;border-radius:8px;background:#111b;padding:3px 10px;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+#time.red{background:#d93231}
+.tools,.controls{margin:8px auto 0;display:flex;align-items:center;justify-content:center;gap:9px;max-width:450px}
+.tools button,.controls button:not(#rec){background:#1f2425b8;border:1px solid #fff3;border-radius:30px;font-size:14px;padding:0 14px}
+#pace{font-size:14px;width:76px}
+.controls{display:grid;grid-template-columns:1fr 82px 1fr;gap:20px;justify-items:center}
+#rec{border:4px solid white;border-radius:50%;width:74px;height:74px;display:grid;place-items:center}
+#rec:after{content:"";background:#ff3c39;border-radius:50%;height:58px;width:58px}
+#rec.stop:after{width:30px;height:30px;border-radius:7px}
+#review{padding:var(--top) 18px var(--bottom);display:flex;flex-direction:column;gap:12px;align-items:center}
+#result{flex:1;width:100%;min-height:0;object-fit:contain}
+#review .primary{max-width:440px;background:var(--mint);color:var(--ink)}
+#review .flex{width:min(100%,440px)}
+#reason{font-size:14px;color:#d2dbd5;text-align:center}
+@media(max-height:490px) and (orientation:landscape){#box{left:4%;transform:none;width:54%}footer{left:auto;width:43%;padding:2px 12px var(--bottom)}.tools{gap:4px}.tools button{padding:0 10px}.controls{gap:4px}}
+</style>
+</head>
+<body>
+<main id="home">
+<h1><img src="icon.png" width="38" height="38" alt="">随拍相机<button id="sendLink" style="margin-left:auto;font-size:15px;color:#006b50;padding:0 6px">分享</button></h1>
+<div id="hint" hidden style="font-size:14px;background:#ddf2e9;padding:12px 14px;border-radius:12px;margin-bottom:12px"></div>
+<div class="card">
+<header><label for="draft">提词稿</label><button id="clear">清空</button></header>
+<textarea id="draft" autocomplete="off" placeholder="粘贴文稿，或留空直接拍摄…" spellcheck="false"></textarea>
+<p class="tip" id="stat"></p>
+</div>
+<div class="card">
+<div class="line"><label for="speed">语速</label><div class="pair"><input type="range" id="speed" min="80" max="420" step="10"><output id="rate"></output></div></div>
+<div class="line"><label for="font">字号</label><div class="pair"><input type="range" id="font" min="18" max="40"><output id="size"></output></div></div>
+<div class="line"><label for="delay">倒计时</label><select id="delay"><option value="0">关闭</option><option value="3">3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option></select></div>
+</div>
+<button id="open" class="primary"><svg viewBox="0 0 26 22" width="24" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="4" width="16" height="14" rx="4"/><path d="M18 9l6-4v12l-6-4z" stroke-linejoin="round"/></svg>打开相机</button>
+<p id="message" role="status">允许相机和麦克风后，点红色按钮开始录制。<br>提词只在屏幕上显示，视频不会上传。</p>
+<p id="offline"></p>
+</main>
+<section id="shoot" hidden>
+<video id="live" playsinline webkit-playsinline muted autoplay></video>
+<div id="box"><div id="window"><div id="words"></div></div><div id="bar"></div></div>
+<div id="count"></div>
+<footer>
+<div id="time">准备拍摄</div>
+<div class="tools" id="tools"><button id="slower">慢</button><span id="pace"></span><button id="faster">快</button><button id="pause">试读</button></div>
+<div class="controls"><button id="back">改稿</button><button id="rec" aria-label="开始录像"></button><button id="flip">翻转</button></div>
+</footer>
+</section>
+<section id="review" hidden>
+<div class="flex"><b>回看</b><button id="again">重新拍摄</button></div>
+<video id="result" playsinline controls preload="metadata"></video>
+<div id="reason"></div>
+<button id="share" class="primary">分享 / 存储视频</button>
+<div class="flex"><button id="return">返回文稿</button><button id="download">下载到文件</button></div>
+</section>
+<script src="app.js"></script>
+</body></html>
