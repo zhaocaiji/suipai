@@ -1,5 +1,5 @@
 // Bump the cache version together with any application file changes.
-const id='suipai-public-camera-v3'
+const id='suipai-public-camera-v4'
 const assets=['./','./app.js','./icon.png','./app.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(id)

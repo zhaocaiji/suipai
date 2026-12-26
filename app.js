@@ -188,13 +188,18 @@ function interrupt(msg){
   else if(mode==='preview'||mode==='delay')home(msg)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt('离开页面后已关闭镜头，请重新打开。')})
+let useShare=false
 function review(){
   freeCamera()
   if(!parts.length)return home('没有收到录像数据。请试录至少 3 秒。')
   const type=(parts[0].type||recorder.mimeType||'video/mp4').split(';')[0]
   file=new File(parts,['随拍-'+Date.now()+(type.includes('webm')?'.webm':'.mp4')],{type})
   parts=[];recorder=null;url=URL.createObjectURL(file);result.src=url;result.load()
-  $('reason').textContent=(interrupted?'录制被中断，请检查片段。':'')+'请先保存，再离开本页。'
+  try{useShare=!!navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))}
+  catch{useShare=false}
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+  const hint=useShare?(apple?'点保存后，在系统菜单中选「存储视频」。':'在系统菜单中选择保存位置。'):'视频将下载到浏览器的下载文件夹。'
+  $('reason').textContent=(interrupted?'录制被中断，请检查片段。':'')+hint
   mode='review';screen('review')
 }
 function leave(){
@@ -205,13 +210,16 @@ function leave(){
 $('again').onclick=()=>{if(leave())camera()}
 $('return').onclick=()=>{if(leave())home()}
 function download(){const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()}
-$('download').onclick=download
 $('share').onclick=async()=>{
   result.pause()
+  if(!useShare){download();return}
   try{
-    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
-    else download()
-  }catch(e){if(e.name!=='AbortError')$('reason').textContent='请点「下载到文件」，再从文件中分享至相册。'}
+    await navigator.share({files:[file]})
+  }catch(e){
+    if(e.name==='AbortError')return
+    useShare=false
+    $('reason').textContent='无法打开系统菜单。再点一次「保存视频」可下载到文件。'
+  }
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
   $('offline').textContent='离线缓存已就绪 · 可添加到主屏幕'
