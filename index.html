@@ -42,8 +42,12 @@ select{background:#ebf3ee;color:#00684c;border-radius:9px;font-size:15px;padding
 #live{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;pointer-events:none}
 #box{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);border-radius:18px;width:min(93%,480px);overflow:hidden;background:#07100db0;--fs:27px;--lh:1.5em;font-size:var(--fs);font-weight:650;line-height:var(--lh);text-shadow:0 1px 4px #0006}
 #box:before{content:"";position:absolute;top:9px;margin:0 12px;border-radius:10px;background:#a0ffda27;height:var(--lh);left:0;right:0}
-#window{margin:9px 0;height:calc(3 * var(--lh));overflow:hidden;touch-action:none;mask-image:linear-gradient(black 60%,#0006);-webkit-mask-image:linear-gradient(black 60%,#0006)}
+#window{margin:9px 0 0;height:calc(5 * var(--lh));overflow:hidden;touch-action:none;mask-image:linear-gradient(black 72%,#000a);-webkit-mask-image:linear-gradient(black 72%,#000a)}
 #words{padding:0 20px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;will-change:transform}
+#grip{position:relative;height:38px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;font:500 13px/1 -apple-system,sans-serif;color:#defbea}
+#grip:before{content:"";width:48px;height:5px;background:#ffffffac;border-radius:4px}
+#grip:active:before,#grip:focus-visible:before{background:var(--mint)}
+#grip span{position:absolute;right:16px}
 #bar{height:3px;width:0;background:var(--mint)}
 #count{position:absolute;inset:0;display:grid;place-content:center;font-weight:bold;font-size:88px;text-shadow:0 2px 25px #000;pointer-events:none}
 footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000b);text-align:center;padding:20px 16px var(--bottom)}
@@ -61,7 +65,7 @@ footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(tran
 #review .primary{max-width:440px;background:var(--mint);color:var(--ink)}
 #review .flex{width:min(100%,440px)}
 #reason{font-size:14px;color:#d2dbd5;text-align:center}
-@media(max-height:490px) and (orientation:landscape){#box{left:4%;transform:none;width:54%}footer{left:auto;width:43%;padding:2px 12px var(--bottom)}.tools{gap:4px}.tools button{padding:0 10px}.controls{gap:4px}}
+@media(max-height:490px) and (orientation:landscape){#box{left:max(3%,env(safe-area-inset-left));transform:none;width:calc(56% - max(3%,env(safe-area-inset-left)))}footer{left:auto;width:43%;padding:2px 12px var(--bottom)}.tools{gap:4px}.tools button{padding:0 10px}.controls{gap:4px}}
 </style>
 </head>
 <body>
@@ -76,6 +80,7 @@ footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(tran
 <div class="card">
 <div class="line"><label for="speed">语速</label><div class="pair"><input type="range" id="speed" min="80" max="420" step="10"><output id="rate"></output></div></div>
 <div class="line"><label for="font">字号</label><div class="pair"><input type="range" id="font" min="18" max="40"><output id="size"></output></div></div>
+<div class="line"><label for="lines">提词高度</label><div class="pair"><input type="range" id="lines" min="2" max="10" step="1"><output id="lineCount" for="lines"></output></div></div>
 <div class="line"><label for="delay">倒计时</label><select id="delay"><option value="0">关闭</option><option value="3">3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option></select></div>
 </div>
 <button id="open" class="primary"><svg viewBox="0 0 26 22" width="24" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="4" width="16" height="14" rx="4"/><path d="M18 9l6-4v12l-6-4z" stroke-linejoin="round"/></svg>打开相机</button>
@@ -84,7 +89,7 @@ footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(tran
 </main>
 <section id="shoot" hidden>
 <video id="live" playsinline webkit-playsinline muted autoplay></video>
-<div id="box"><div id="window"><div id="words"></div></div><div id="bar"></div></div>
+<div id="box"><div id="window"><div id="words"></div></div><div id="grip" tabindex="0" role="slider" aria-label="上下拖动调整提词高度" aria-orientation="vertical" aria-valuemin="2" aria-valuemax="10"><span id="visibleLines"></span></div><div id="bar"></div></div>
 <div id="count"></div>
 <footer>
 <div id="time">准备拍摄</div>

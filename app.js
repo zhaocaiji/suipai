@@ -15,13 +15,14 @@ $('sendLink').onclick=async()=>{
   }catch(e){if(e.name!=='AbortError')prompt('复制链接分享',publicLink)}
 }
 const sample='看着镜头，慢慢说。\n想象一下，镜头那边\n坐着一位老朋友。\n今天，你最想和他\n分享哪件事？'
-let cfg={draft:sample,speed:220,font:27,delay:3},undo='',n=0
+let cfg={draft:sample,speed:220,font:27,lines:5,delay:3},undo='',n=0
 try{Object.assign(cfg,JSON.parse(localStorage.suipaiCameraV1||'{}'))}catch{}
 function refresh(){
   for(const k in cfg)cfg[k]=k==='draft'?draft.value:+$(k).value
   n=Array.from(cfg.draft.replace(/\s/g,'')).length
   $('clear').textContent=cfg.draft?'清空':undo?'撤销':'示例'
   $('stat').textContent=n?n+' 字 · 约 '+Math.ceil(n*60/cfg.speed)+' 秒':'无提词拍摄'
+  $('lineCount').textContent=cfg.lines+' 行'
   $('size').textContent=cfg.font+' px'
   $('rate').textContent=$('pace').textContent=cfg.speed+' 字/分'
   try{localStorage.suipaiCameraV1=JSON.stringify(cfg)}catch{$('stat').textContent+=' · 无法保存草稿'}
@@ -61,6 +62,49 @@ function render(){
   $('words').style.transform='translateY(-'+offset+'px)'
   $('bar').style.width=(progress*100)+'%'
 }
+const grip=$('grip'),footer=document.querySelector('footer')
+let resizeDrag=null
+function fitPrompt(){
+  if($('shoot').hidden||$('box').hidden)return
+  const rect=$('box').getBoundingClientRect(),panel=footer.getBoundingClientRect()
+  const bottom=panel.left>=rect.right?$('shoot').clientHeight-rect.top:panel.top-6
+  const chrome=rect.height-$('window').getBoundingClientRect().height
+  const step=parseFloat(getComputedStyle($('words')).lineHeight)
+  const max=Math.max(1,Math.min(10,Math.floor((bottom-rect.top-chrome)/step)))
+  const shown=Math.min(max,cfg.lines)
+  $('window').style.height=(step*shown)+'px'
+  $('visibleLines').textContent=shown+' 行'
+  grip.setAttribute('aria-valuemin',Math.min(2,max))
+  grip.setAttribute('aria-valuemax',max)
+  grip.setAttribute('aria-valuenow',shown)
+  grip.setAttribute('aria-valuetext',shown+' 行')
+  render()
+}
+function setLines(value){
+  const max=Number(grip.getAttribute('aria-valuemax'))
+  if(max<2)return
+  const next=Math.max(2,Math.min(max,value))
+  if(next===Number(grip.getAttribute('aria-valuenow')))return
+  $('lines').value=next
+  refresh()
+  fitPrompt()
+}
+grip.onpointerdown=e=>{
+  if(!e.isPrimary)return
+  grip.setPointerCapture(e.pointerId)
+  resizeDrag={id:e.pointerId,y:e.clientY,lines:Number(grip.getAttribute('aria-valuenow'))}
+}
+grip.onpointermove=e=>{
+  if(!resizeDrag||resizeDrag.id!==e.pointerId)return
+  setLines(resizeDrag.lines+Math.round((e.clientY-resizeDrag.y)/(cfg.font*1.5)))
+}
+grip.onlostpointercapture=()=>{resizeDrag=null}
+grip.onkeydown=e=>{
+  const delta={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key]
+  if(delta){e.preventDefault();setLines(Number(grip.getAttribute('aria-valuenow'))+delta)}
+}
+window.addEventListener('resize',fitPrompt)
+if(window.ResizeObserver)new ResizeObserver(fitPrompt).observe(footer)
 function loop(now){
   if(moving&&n){
     progress=Math.min(1,progress+Math.max(0,now-last)*cfg.speed/(60000*n))
@@ -91,7 +135,7 @@ async function camera(){
     mode='preview';$('count').textContent='';$('box').hidden=$('tools').hidden=!n
     $('box').style.setProperty('--fs',cfg.font+'px')
     $('words').textContent=cfg.draft.trim()
-    moving=false;progress=0;controls();render();last=performance.now();frame=requestAnimationFrame(loop);awake()
+    moving=false;progress=0;controls();fitPrompt();last=performance.now();frame=requestAnimationFrame(loop);awake()
   }catch(e){
     home(e.name==='NotAllowedError'?'请在 Safari 的网站设置中允许相机和麦克风，再点打开相机。':'相机未能启动。请关闭占用镜头的应用，再试一次。'+e.name)
   }
