@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1514">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';media-src blob: 'self';connect-src 'none';base-uri 'none'">
+<title>随拍双摄</title>
+<link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0b1514;color:#f5faf7;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--green:#a2f2ca;--gray:#a8bbb4;--edge:max(16px,env(safe-area-inset-bottom));color-scheme:dark}
+[hidden]{display:none!important}button,a,input{font:inherit;touch-action:manipulation;color:inherit}button{border:0;cursor:pointer;background:none;font-weight:600;min-height:44px;padding:0 12px;border-radius:14px}button:disabled{opacity:.45}button:active{opacity:.75}
+main,section{max-width:500px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 20px var(--edge)}.row,header{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:15px}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.02em}header a{color:var(--green);font-size:14px;text-decoration:none}
+.poster{position:relative;height:clamp(212px,37dvh,355px);overflow:hidden;border-radius:26px;background:#173330}
+.poster svg{width:100%;height:100%;display:block}.tag{background:#071917bf;padding:6px 12px;font-size:13px;font-weight:600;position:absolute;left:16px;top:16px;border-radius:12px}
+h2{font-size:25px;letter-spacing:-.02em;margin:20px 0 6px}p{font-size:15px;color:var(--gray);margin-bottom:18px}
+.primary{background:var(--green);color:#0a3026;min-height:56px;width:100%;font-size:17px;border-radius:18px}
+#msg{margin:14px 0;color:var(--gray);font-size:14px}#msg.warn{color:#ffcf9a}
+#shoot,#review{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:none;padding: max(8px,env(safe-area-inset-top)) 12px var(--edge)}
+.tray{width:min(100%,440px)}#preview{position:relative;min-height:0;flex:1;width:100%;display:grid;place-items:center}
+canvas{position:absolute;display:block;touch-action:none;cursor:move;border-radius:12px;max-width:100%;max-height:100%;background:black}
+#clock{background:#253632;border-radius:10px;padding:4px 12px;font-variant-numeric:tabular-nums}#clock.on{background:#c12636}
+#slider{display:flex;align-items:center;gap:16px;color:#e4f8ee;font-size:15px}input{min-width:0;flex:1;accent-color:var(--green);height:34px}
+#record{border-radius:50%;border:4px solid white;width:76px;height:76px;display:grid;place-items:center;padding:0}#record:after{content:"";background:#fb4847;width:60px;height:60px;border-radius:50%}#record.stop:after{width:31px;height:31px;border-radius:8px}
+#actions{display:grid;grid-template-columns:1fr 80px 1fr;justify-items:center}#tip,#status{font-size:14px;color:#c5d9d1;text-align:center}#actions button:not(#record){background:#21342f;font-size:14px}
+#result{width:100%;flex:1;min-height:0;object-fit:contain}#tabs{display:flex;padding:4px;background:#223430;border-radius:15px}#tabs button{flex:1;font-size:15px}#tabs button.active{background:#496259;color:white}#review .row button{color:var(--green)}#meta{font-size:13px;color:var(--gray)}
+.feed{position:fixed;top:0;left:0;opacity:.001;width:2px;height:2px;pointer-events:none}
+@media(orientation:landscape) and (max-height:500px){#shoot,#review{display:grid;grid-template-columns:1fr 42%;grid-template-rows:auto 1fr auto auto auto;padding:10px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));gap:6px}#preview,#result{grid-column:1;grid-row:1/-1;height:100%}#actions button:not(#record){padding:0 6px}}
+</style></head><body>
+<main id="home">
+<header><h1>随拍双摄</h1><a href="../">提词相机</a></header>
+<div class="poster">
+<svg viewBox="0 0 360 280" preserveAspectRatio="xMidYMid slice" role="img" aria-label="后摄风景与前摄自拍的合并示意">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83c0c4"/><stop offset=".65" stop-color="#ffce96"/></linearGradient><clipPath id="pip"><rect x="227" y="32" width="112" height="140" rx="18"/></clipPath></defs>
+<path fill="url(#sky)" d="M0 0h360v280H0z"/><circle fill="#fff5bf" cx="109" cy="106" r="35"/>
+<path d="M0 132L38 98 96 145 174 87 224 128 281 84 360 136V280H0" fill="#7d9f94"/>
+<path d="M0 110Q64 121 136 160T360 126V280H0" fill="#477d73"/>
+<path fill="#255c53" d="M0 151Q89 183 180 166T360 121V280H0"/>
+<path fill="#82ccc2" d="M168 177q104 4 36 23T330 280H101q-24-46 52-62T168 177"/>
+<path fill="#123f39" d="M0 172q141 33 133 44T84 280H0M360 175l-128 55 128 50"/>
+<g clip-path="url(#pip)"><path fill="#ffd29f" d="M220 28h124v151H220z"/><circle fill="#133e37" cx="284" cy="102" r="43"/><path fill="#ee744d" d="M224 178q7-51 59-51t65 51"/><rect x="272" y="102" width="23" height="39" rx="11" fill="#bf694e"/><rect x="257" y="70" width="52" height="54" rx="26" fill="#f59969"/><path fill="#133e37" d="M251 91q-2-42 30-42t36 46l-30-20q-8 11-36 16"/><g stroke="#173f34" stroke-linecap="round" stroke-width="3" fill="none"><path d="M271 94v3m22-3v3m-17 10q6 7 12 0"/></g></g>
+<rect x="227" y="32" width="112" height="140" rx="18" stroke="white" stroke-width="3" fill="none"/>
+</svg><span class="tag">合并效果示意</span></div>
+<h2>拍眼前，也拍自己。</h2>
+<p>后摄拍全景，自拍小窗可以拖动和缩放。录完分别保存前摄、后摄和合并画面。</p>
+<button class="primary" id="start">检测并打开双摄</button>
+<div role="status" id="msg">需要相机和麦克风权限。部分手机浏览器只允许开启一颗镜头，开始前会检测。视频在本机处理。</div>
+</main>
+<video class="feed" id="back" muted playsinline autoplay></video><video class="feed" id="front" muted playsinline autoplay></video>
+<section id="shoot" hidden>
+<div class="tray row"><b id="mode">前后双摄</b><span id="clock">准备拍摄</span></div>
+<div id="preview"><canvas id="mix" width="720" height="1280" aria-label="拖动自拍小窗调整位置"></canvas></div>
+<div id="tip">拖动自拍小窗，或点「换角」</div>
+<label class="tray" id="slider">小窗大小<input type="range" id="size" min="20" max="60" step="1" value="34"><output id="percent">34%</output></label>
+<div id="actions" class="tray"><button id="leave">返回</button><button id="record" aria-label="开始录像"></button><button id="corner">换角</button></div>
+</section>
+<section id="review" hidden><div class="row tray"><b id="heading">回看</b><button id="again">重新拍摄</button></div>
+<video playsinline id="result" controls controlslist="nodownload"></video>
+<div class="tray" id="tabs"></div><div id="meta"></div><div id="status" class="tray" role="status"></div>
+<button id="save" class="primary tray">保存全部</button>
+</section>
+<script src="dual.js"></script>
+</body></html>
